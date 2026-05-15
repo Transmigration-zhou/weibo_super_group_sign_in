@@ -12,6 +12,8 @@ SIGN_URL = "https://api.weibo.cn/2/page/button"
 
 def send_request(url, params, headers):
     response = requests.get(url, params=params, headers=headers)
+    print(f"[DEBUG] status={response.status_code} url={url}")
+    print(f"[DEBUG] response={response.text[:500]}")
     if response.status_code == 200:
         try:
             return response.json()
@@ -26,11 +28,14 @@ def extract_params(url):
     return params_from_url
 
 def get_card_type_11(params, headers, since_id):
-    params['since_id'] = since_id  # 添加 since_id 到请求参数中
+    params['containerid'] = "232478_-_bottom_mine_followed"
+    params['fid'] = "232478_-_bottom_mine_followed"
+    params['since_id'] = since_id
     data = send_request(API_URL, params, headers)
     if data is None:
         return []
     cards = data.get("cards", [])
+    print(f"[DEBUG] cards count={len(cards)}, card_types={[c.get('card_type') for c in cards]}")
     card_type_11_info = []
     for card in cards:
         if card.get("card_type") == 11:
